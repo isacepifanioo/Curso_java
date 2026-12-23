@@ -16,7 +16,7 @@ public class Calculadora {
 
     public double divisao(int a, int b) {
         if (b == 0) {
-            throw new IllegalArgumentException("O numero não pode ser dividio por 0");
+            throw new ArithmeticException("O numero não pode ser dividio por 0");
         }
         return (double) a / b;
     }
