@@ -21,4 +21,12 @@ public class Calculadora {
         return (double) a / b;
     }
 
+    public boolean isPositivo(Integer num) {
+        if(num == null || num < 0) {
+            return false;
+        }
+
+        return true;
+    }
+
 }
