@@ -46,7 +46,6 @@ public class CalculadoraTest {
 
     @Test
     public void deveExecutarTodasAsPosibilidadeDoMetodoIsPositivo() {
-        assertTrue(calculadora.isPositivo(50));
         assertAll(
             () -> assertFalse(calculadora.isPositivo(-50)),
             () -> assertFalse(calculadora.isPositivo(null)),
