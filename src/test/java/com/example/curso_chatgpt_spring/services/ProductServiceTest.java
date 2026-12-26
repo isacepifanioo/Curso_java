@@ -31,4 +31,30 @@ public class ProductServiceTest {
     @InjectMocks
     private ProductService productService;
 
+    @Test
+    public void deveRetornaUmProdutoPorId() {
+        Category category = new Category();
+        category.setName("Eletronico");
+        Product entity = new Product();
+        entity.setId(1L);
+        entity.setNome("Notebook");
+        entity.setPrice(3000D);
+        entity.setCategory(category);
+        entity.setTags(List.of());
+
+
+        when(productRepository.findById(anyLong())).thenReturn(Optional.of(entity));
+        Product product = this.productService.getProduct(1L);
+
+        verify(productRepository, times(1)).findById(anyLong());
+
+        assertAll(
+                () -> assertEquals(1L, product.getId()),
+                () -> assertEquals("Notebook", product.getNome()),
+                () -> assertEquals(3000D, product.getPrice()),
+                () -> assertEquals("Eletronico", product.getCategory().getName()),
+                () -> assertEquals(List.of(), product.getTags())
+        );
+    }
+
 }
