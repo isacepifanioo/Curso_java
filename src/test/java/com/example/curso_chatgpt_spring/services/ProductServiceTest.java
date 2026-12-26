@@ -12,6 +12,7 @@ import com.example.curso_chatgpt_spring.repository.TagRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -61,10 +62,11 @@ public class ProductServiceTest {
         when(categoryRepository.save(any(Category.class))).thenReturn(category);
 
         ProductResponseDto productResponseDto = productService.saveProduct(productRequestDto);
+        InOrder order = inOrder(tagRepository, categoryRepository, productRepository);
 
-        verify(tagRepository, times(2)).findByName(anyString());
-        verify(categoryRepository, atLeastOnce()).save(any(Category.class));
-        verify(productRepository, atLeastOnce()).save(any(Product.class));
+        order.verify(tagRepository, times(2)).findByName(anyString());
+        order.verify(categoryRepository, atLeastOnce()).save(any(Category.class));
+        order.verify(productRepository, atLeastOnce()).save(any(Product.class));
 
         assertAll(
                 () -> assertEquals(1L, productResponseDto.id()),
