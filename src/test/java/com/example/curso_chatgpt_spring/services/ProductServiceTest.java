@@ -57,4 +57,10 @@ public class ProductServiceTest {
         );
     }
 
+    @Test
+    public void deveExcluirUmProdutoPorId() {
+        this.productService.removeProduct(1L);
+        verify(productRepository, atLeastOnce()).deleteById(anyLong());
+    }
+
 }
