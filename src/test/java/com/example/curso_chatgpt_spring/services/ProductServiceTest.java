@@ -1,13 +1,17 @@
 package com.example.curso_chatgpt_spring.services;
 
+import com.example.curso_chatgpt_spring.dtos.ProductRequestDto;
+import com.example.curso_chatgpt_spring.dtos.ProductResponseDto;
 import com.example.curso_chatgpt_spring.entity.Category;
 import com.example.curso_chatgpt_spring.entity.Product;
+import com.example.curso_chatgpt_spring.entity.Tag;
 import com.example.curso_chatgpt_spring.exception.ResourceNotFoundException;
 import com.example.curso_chatgpt_spring.repository.CategoryRepository;
 import com.example.curso_chatgpt_spring.repository.ProductRepository;
 import com.example.curso_chatgpt_spring.repository.TagRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -33,6 +37,43 @@ public class ProductServiceTest {
 
     @InjectMocks
     private ProductService productService;
+
+    @Test
+    public void deveSalvaProduto() {
+        ProductRequestDto productRequestDto = new ProductRequestDto("Notebook sasa", 2300D, 5, "Tecnologia", List.of("Eletrico", "Tecnologia"));
+        Tag tag1 = new Tag();
+        Tag tag2 = new Tag();
+        tag1.setNome(productRequestDto.tags().getFirst());
+        tag2.setNome(productRequestDto.tags().getLast());
+        Category category = new Category();
+        category.setName(productRequestDto.category());
+        Product product = new Product();
+        product.setId((long) 1);
+        product.setNome("Notebook");
+        product.setPrice(productRequestDto.price());
+        product.setCategory(category);
+        product.setTags(List.of(tag1, tag2));
+
+
+        when(this.tagRepository.findByName(eq("Eletrico"))).thenReturn(Optional.of(tag1));
+        when(this.tagRepository.findByName(eq("Tecnologia"))).thenReturn(Optional.of(tag2));
+        when(productRepository.save(any(Product.class))).thenReturn(product);
+        when(categoryRepository.save(any(Category.class))).thenReturn(category);
+
+        ProductResponseDto productResponseDto = productService.saveProduct(productRequestDto);
+
+        verify(tagRepository, times(2)).findByName(anyString());
+        verify(categoryRepository, atLeastOnce()).save(any(Category.class));
+        verify(productRepository, atLeastOnce()).save(any(Product.class));
+
+        assertAll(
+                () -> assertEquals(1L, productResponseDto.id()),
+                () -> assertEquals("Notebook", productResponseDto.name()),
+                () -> assertEquals(2300D, productResponseDto.price()),
+                () -> assertEquals("Tecnologia", productResponseDto.category()),
+                () -> assertEquals(List.of("Eletrico", "Tecnologia"), productResponseDto.tags())
+        );
+    }
 
     @Test
     public void deveRetornaUmProdutoPorId() {
