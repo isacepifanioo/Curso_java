@@ -40,6 +40,15 @@ public class ProductServiceTest {
     private ProductService productService;
 
     @Test
+    public void deveRetornaUmErrorRuntimeExceptionAoTentaExecutarOMetodoSaveProduct() {
+        ProductRequestDto productRequestDto = new ProductRequestDto("Notebook sasa", 2300D, 5, "Tecnologia", List.of("Eletrico", "Tecnologia"));
+        when(tagRepository.findByName(anyString())).thenThrow(new RuntimeException("A tag não existe"));
+        RuntimeException runtimeException = assertThrows(RuntimeException.class, () -> this.productService.saveProduct(productRequestDto));
+        verify(tagRepository).findByName(anyString());
+        assertEquals("A tag não existe", runtimeException.getMessage());
+    }
+
+    @Test
     public void deveSalvaProduto() {
         ProductRequestDto productRequestDto = new ProductRequestDto("Notebook sasa", 2300D, 5, "Tecnologia", List.of("Eletrico", "Tecnologia"));
         Tag tag1 = new Tag();
