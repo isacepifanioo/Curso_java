@@ -26,6 +26,8 @@ public class ProductServiceIntegrationTest {
     @Autowired
     private ProductRepository productRepository;
 
+    @Autowired
+    private TagRepository tagRepository;
 
     @Test
     public void deveSalvarPeloServicePegarPeloRepository() {
