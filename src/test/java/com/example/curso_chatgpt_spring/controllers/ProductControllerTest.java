@@ -16,9 +16,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ProductController.class)
@@ -85,6 +85,53 @@ public class ProductControllerTest {
                 .andExpect(jsonPath("$.tags[0]").value("promoção"))
                 .andExpect(jsonPath("$.tags[1]").value("novidade"));
 
+    }
+
+    @Test
+    public void deveBuscarProdutoAtualizado() throws Exception {
+        Category category = new Category();
+        category.setName("Eletrônicos");
+        Tag tag1 = new Tag();
+        Tag tag2 = new Tag();
+        tag1.setNome("promoção");
+        tag2.setNome("novidade");
+        Product response = new Product();
+        response.setId(1L);
+        response.setNome("Notebook");
+        response.setPrice(4500.00D);
+        response.setStock(150);
+        response.setCategory(category);
+        response.setTags(List.of(tag1, tag2));
+
+        when(productService.updateProduct(anyLong(), any(ProductRequestDto.class))).thenReturn(response);
+
+        mockMvc.perform(patch("/api/product/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                    .content("""
+                    {
+                        "name": "Notebook",
+                        "price": 4500.00,
+                        "stock": 0,
+                        "category": "Eletrônicos",
+                        "tags": ["promoção", "novidade"]
+                    }
+                    """))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(1L))
+                .andExpect(jsonPath("$.nome").value("Notebook"))
+                .andExpect(jsonPath("$.price").value(4500.00D))
+                .andExpect(jsonPath("$.category.name").value("Eletrônicos"))
+                .andExpect(jsonPath("$.tags[0].nome").value("promoção"))
+                .andExpect(jsonPath("$.tags[1].nome").value("novidade"));
+    }
+
+    @Test
+    public void deveDeletaProdutoPorIdEnviarSemCorpo() throws Exception {
+        mockMvc.perform(delete("/api/product/1"))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
+        verify(productService, atLeastOnce()).removeProduct(eq(1L));
     }
 
 }
