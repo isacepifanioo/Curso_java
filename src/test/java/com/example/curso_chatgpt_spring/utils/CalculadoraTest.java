@@ -66,8 +66,8 @@ public class CalculadoraTest {
             assertEquals(result, calculadora.divisao(a,b));
         }
         @Test
-        public void deveExecutarUmArithmeticException() {
-            assertThrows(ArithmeticException.class, () -> calculadora.divisao(10, 0));
+        public void deveExecutarUmIllegalArgumentException() {
+            assertThrows(IllegalArgumentException.class, () -> calculadora.divisao(10, 0));
         }
     }
 }
