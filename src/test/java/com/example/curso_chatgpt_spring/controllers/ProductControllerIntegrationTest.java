@@ -49,7 +49,6 @@ public class ProductControllerIntegrationTest {
         Product save = this.productRepository.save(product);
 
         assertNotNull(save.getId());
-        System.out.println("save.getId() = " + save.getId());
 
         mockMvc.perform(get("/api/product/1"))
                 .andExpect(status().isOk());
