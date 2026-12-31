@@ -2,6 +2,8 @@ package com.example.curso_chatgpt_spring.config;
 
 import com.example.curso_chatgpt_spring.security.JwtAuthenticationFilter;
 import com.example.curso_chatgpt_spring.security.JwtService;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -41,6 +43,12 @@ public class SecurityConfig {
 
         return http.build();
 
+    }
+
+    @Bean
+    public OpenAPI custuomOpenApi() {
+        return new OpenAPI().info(
+                new Info().title("Minha api Didática").description("Essa api e apenas um estudo").version("1.0.1"));
     }
 
     @Bean
