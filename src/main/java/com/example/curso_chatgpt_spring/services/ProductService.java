@@ -9,6 +9,8 @@ import com.example.curso_chatgpt_spring.repository.CategoryRepository;
 import com.example.curso_chatgpt_spring.repository.ProductRepository;
 import com.example.curso_chatgpt_spring.repository.TagRepository;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +25,8 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final TagRepository tagRepository;
+
+    private static final Logger logger = LoggerFactory.getLogger(ProductService.class);
 
     public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository, TagRepository tagRepository) {
         this.productRepository = productRepository;
@@ -80,6 +84,9 @@ public class ProductService {
 
     @Transactional
     public ProductResponseDto saveProduct(ProductRequestDto product) {
+
+        logger.info("começo da saveProduct");
+
         List<Tag> tags = new ArrayList<>();
         Product entity = new Product();
         entity.setNome(product.name());
@@ -87,6 +94,7 @@ public class ProductService {
         entity.setStock(product.stock());
 
         for(String tag : product.tags()) {
+            logger.warn("Existe uma possibilidade de não existe essa tag: "+tag);
             Tag tagByName = this.tagRepository.findByName(tag).orElseThrow(() -> new RuntimeException("Tag "+ tag+" not exist"));
             tags.add(tagByName);
         }
@@ -103,9 +111,14 @@ public class ProductService {
 
         entity.setCategory(category);
 
+        logger.debug("Valor da entity antes de chegar no save do repository: "+ entity);
+
         Product save = this.productRepository.save(entity);
 
         ProductResponseDto productResponseDto = new ProductResponseDto(save.getId(), save.getNome(), save.getPrice(), save.getCategory().getName(), save.getTags().stream().map(Tag::getNome).toList());
+
+        logger.info("chegou aqui e porque passou");
+
         return productResponseDto;
     }
 
