@@ -11,7 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 
 @RestController
-@RequestMapping("file")
+@RequestMapping("/api/file")
 public class FileController {
 
     private final FileStorageService fileStorageService;
@@ -20,7 +20,7 @@ public class FileController {
         this.fileStorageService = fileStorageService;
     }
 
-    @PostMapping
+    @PostMapping("/upload")
     public ResponseEntity<String> save(@RequestParam MultipartFile file) {
         try {
             String filename = this.fileStorageService.save(file);
