@@ -12,7 +12,7 @@ public class FileController {
 
     @PostMapping
     public void save(@RequestParam MultipartFile file) {
-        
+
     }
 
 }
