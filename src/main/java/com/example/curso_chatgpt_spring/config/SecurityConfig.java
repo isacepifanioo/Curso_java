@@ -28,10 +28,11 @@ public class SecurityConfig {
         http.addFilterBefore(new JwtAuthenticationFilter(jwtService, userDetailsService),
                 UsernamePasswordAuthenticationFilter.class);
 
-        http.csrf(csrf -> csrf.disable()).authorizeHttpRequests(auth -> auth.
+        http.csrf(csrf -> csrf.ignoringRequestMatchers("/api/file/**").disable()).authorizeHttpRequests(auth -> auth.
                 requestMatchers("/swagger-ui/**",
                         "/swagger-ui.html",
                         "/v3/api-docs/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/file/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll().
                 requestMatchers(HttpMethod.GET, "/api/product/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/product/**").authenticated()
